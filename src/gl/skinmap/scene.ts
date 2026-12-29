@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { damp, smooth } from "../core/math";
 import type { StageScene } from "../core/engine";
+import { createLean } from "../core/lean";
+import { damp, smooth } from "../core/math";
 import { createRenderer, NOISE_GLSL, studioEnvironment, warmUp } from "../core/studio";
 import type { Surface } from "../scenes";
 import { createHair, scalpMask, type Hair } from "./hair";
@@ -244,6 +245,7 @@ export async function createSkinMap(
   const goal = { ...rest };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const spin = { yaw: 0, pitch: 0, vy: 0 };
+  const { tilt, lean, move: follow } = createLean();
   let active: ZoneView | null = null;
   let grow = 0;
   let aspect = 1;
@@ -301,6 +303,7 @@ export async function createSkinMap(
       pointer.x = x;
       pointer.y = y;
     },
+    lean,
     drag(dx, dy) {
       spin.vy = dx * 0.0052;
       spin.yaw += dx * 0.0052;
@@ -321,6 +324,7 @@ export async function createSkinMap(
       hair.uniforms.uTime.value = options.reducedMotion ? 0 : time;
       pointer.sx = damp(pointer.sx, pointer.x, 3.2, delta);
       pointer.sy = damp(pointer.sy, pointer.y, 3.2, delta);
+      follow(delta);
 
       const idle = options.reducedMotion || active ? 0 : Math.sin(time * 0.22) * 0.2;
       orbit.yaw = damp(orbit.yaw, goal.yaw + spin.yaw + idle + pointer.sx * 0.12, 3, delta);
@@ -329,17 +333,20 @@ export async function createSkinMap(
       orbit.distance = damp(orbit.distance, goal.distance * fit, 2.6, delta);
       target.lerp(goalTarget, 1 - Math.exp(-2.8 * delta));
 
+      // Tilted, the head turns with the phone or tablet as if it stood on it.
+      const yaw = orbit.yaw - tilt.x * 0.34;
+      const pitch = orbit.pitch + tilt.y * 0.2;
       camera.position.set(
-        target.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance,
-        target.y + Math.sin(orbit.pitch) * orbit.distance,
-        target.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance,
+        target.x + Math.sin(yaw) * Math.cos(pitch) * orbit.distance,
+        target.y + Math.sin(pitch) * orbit.distance,
+        target.z + Math.cos(yaw) * Math.cos(pitch) * orbit.distance,
       );
       camera.lookAt(target);
       camera.updateMatrixWorld();
 
       // The key light rides with the camera and leans towards the cursor.
-      const keyYaw = orbit.yaw - 0.95 + pointer.sx * 0.75;
-      keyWorld.set(Math.sin(keyYaw) * 3.6, 2.3 + pointer.sy * 1.3, Math.cos(keyYaw) * 3.6);
+      const keyYaw = yaw - 0.95 + pointer.sx * 0.75 - tilt.x * 0.3;
+      keyWorld.set(Math.sin(keyYaw) * 3.6, 2.3 + pointer.sy * 1.3 + tilt.y * 0.9, Math.cos(keyYaw) * 3.6);
       key.position.copy(keyWorld);
       uniforms.uKeyView.value.copy(keyWorld).normalize().transformDirection(camera.matrixWorldInverse);
       hair.uniforms.uKey.value.copy(uniforms.uKeyView.value);

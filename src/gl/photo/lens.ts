@@ -65,7 +65,7 @@ async function createLensStage(canvas: Surface, signal: AbortSignal, count: numb
     const { at, look = {} } = shots[i]!;
     const { reach = 0.026, pivot = 0.45, relief = 1.5 } = look;
     const suffix = slot ? "B" : "";
-    const fit = frame(picture, size.width, size.height, at, pose.zoom, pose.focus);
+    const fit = frame(picture, size.width, size.height, at, pose.zoom, pose.focus, hand.behind(reach));
     bind(slot * 2, picture.photo);
     bind(slot * 2 + 1, picture.depth);
     gl.uniform4f(u[`uFit${suffix}`], ...fit);
@@ -78,6 +78,7 @@ async function createLensStage(canvas: Surface, signal: AbortSignal, count: numb
     size,
     provide,
     ready: (i: number) => !!pictures[i],
+    picture: (i: number) => pictures[i],
     release(i: number) {
       const picture = pictures[i];
       if (!picture) return;
@@ -90,6 +91,7 @@ async function createLensStage(canvas: Surface, signal: AbortSignal, count: numb
       size.width = canvas.width = Math.round(width * dpr);
       size.height = canvas.height = Math.round(height * dpr);
       gl.viewport(0, 0, size.width, size.height);
+      hand.fit(width, height);
       ledger.forget();
     },
     draw(base: number, basePose: Pose, inner: number, innerPose: Pose, glass: Glass, shade: number) {
@@ -166,6 +168,7 @@ export async function createCloser(canvas: Surface, signal: AbortSignal, { first
       covered = clamp(cover);
     },
     point: stage.hand.point,
+    lean: stage.hand.lean,
     provide(index, shot) {
       // One after the other: each is several megabytes to hand to the graphics card.
       handing = handing.then(() => stage.provide(index, shot)).catch(() => undefined);
@@ -196,7 +199,7 @@ export async function createCloser(canvas: Surface, signal: AbortSignal, { first
           blur: arriving * 0.03 + leaving * 0.012 + behind * 0.011,
         };
       };
-      stage.hand.move({ view: { x: Math.sin(p * 7) * 0.3, y: lerp(-0.5, 0.5, p) }, lamp: { x: 0.22 + 0.6 * ((p * 2.4) % 1), y: 0.42 }, glow: 0.35 + 0.65 * smooth(0.3, 0.8, p) }, delta);
+      stage.hand.move({ view: { x: Math.sin(p * 7) * 0.3, y: lerp(-0.5, 0.5, p) }, lamp: { x: 0.22 + 0.6 * ((p * 2.4) % 1), y: 0.42 }, glow: 0.35 + 0.65 * smooth(0.3, 0.8, p) }, delta, stage.picture(growing > 0.5 ? step + 1 : step));
       return stage.draw(step, pose(step), step + 1, pose(step + 1), { centre, open, solid: smooth(lens.appear, lens.settle, p) * (1 - smooth(0.55, 0.95, open)) }, behind * 0.5);
     },
     dispose: stage.dispose,
@@ -247,6 +250,7 @@ export async function createGallery(canvas: Surface, signal: AbortSignal, { coun
       progress = clamp(t);
     },
     point: stage.hand.point,
+    lean: stage.hand.lean,
     resize: stage.resize,
     update(_, delta) {
       shown = damp(shown, progress, 12, delta);
@@ -262,7 +266,7 @@ export async function createGallery(canvas: Surface, signal: AbortSignal, { coun
         }
       }
       const travel = (shown - 0.5) * 2;
-      stage.hand.move({ view: { x: travel * 0.2, y: travel * 0.8 }, lamp: { x: lerp(0.1, 0.9, shown), y: 0.4 }, glow: 0.6 }, delta);
+      stage.hand.move({ view: { x: travel * 0.2, y: travel * 0.8 }, lamp: { x: lerp(0.1, 0.9, shown), y: 0.4 }, glow: 0.6 }, delta, stage.picture(next));
       const moving = next !== base;
       const t = moving ? clamp(since / DURATION) : 0;
       // Slow to leave, quick through the middle, soft at the end.

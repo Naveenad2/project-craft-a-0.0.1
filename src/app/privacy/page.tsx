@@ -25,6 +25,7 @@ export default function PrivacyPage() {
           <p>The map on the visit page is part of this site and asks nothing of anyone else. If you press “Get directions”, Google Maps opens and Google’s own privacy terms apply there.</p>
           <h2>On your device</h2>
           <p>Your browser remembers, until you close the tab, that you have seen the opening animation. Nothing else is kept.</p>
+          <p>On a phone or tablet, the photographs lean as you tilt it. The page reads that movement only to draw them. It does not save it or send it anywhere. iPhones and iPads ask you first, and you can say no.</p>
           <h2>Hosting</h2>
           <p>Like every website, this one is delivered by a hosting company that may keep standard technical logs, such as internet addresses and the time of a request.</p>
           <h2>Questions</h2>

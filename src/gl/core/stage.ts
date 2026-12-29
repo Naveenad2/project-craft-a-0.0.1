@@ -1,4 +1,5 @@
 import { isPhoto, type SceneName, type Scenes } from "../scenes";
+import { onTilt, type TiltListener } from "@/lib/tilt";
 import type { Order, Reply } from "../worker/protocol";
 import { createEngine, type StageScene } from "./engine";
 
@@ -9,6 +10,7 @@ export type { StageScene } from "./engine";
  *
  * - boots only when the host is close to the viewport
  * - renders only while the host is on screen and the tab is visible
+ * - passes on how the phone or tablet is tilted, for scenes that lean with it
  * - steps resolution down on slow GPUs instead of dropping frames
  * - owns its <canvas>, so unmounting (or React hiding a cached page) frees the context
  *
@@ -40,6 +42,7 @@ interface Boot {
 interface Running {
   size(width: number, height: number): void;
   run(on: boolean): void;
+  lean: TiltListener;
   dispose(): void;
 }
 
@@ -55,7 +58,14 @@ function attach(host: HTMLElement, options: HostOptions, boot: (job: Boot) => Pr
   let onScreen = false;
   let width = host.clientWidth;
   let height = host.clientHeight;
-  const sync = () => running?.run(onScreen && !document.hidden);
+  let level: (() => void) | undefined;
+  const sync = () => {
+    if (!running) return;
+    const on = onScreen && !document.hidden;
+    running.run(on);
+    level?.();
+    level = on ? onTilt(running.lean) : undefined;
+  };
 
   const start = async () => {
     const ratio = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt((maxPixels * 1e6) / Math.max(1, width * height)));
@@ -110,6 +120,7 @@ function attach(host: HTMLElement, options: HostOptions, boot: (job: Boot) => Pr
     visible.disconnect();
     resize.disconnect();
     document.removeEventListener("visibilitychange", sync);
+    level?.();
     running?.dispose();
     running = null;
     canvas.remove();
@@ -129,7 +140,7 @@ function onPage(create: (canvas: HTMLCanvasElement, signal: AbortSignal) => Prom
     canvas.addEventListener("webglcontextlost", onLost, { signal });
     engine.size(width, height);
     engine.draw();
-    return engine;
+    return { ...engine, lean: (x, y) => scene.lean?.(x, y) };
   };
 }
 
@@ -220,6 +231,7 @@ export function mountScene<K extends SceneName>(host: HTMLElement, name: K, { op
               resolve({
                 size: (w, h) => post({ type: "size", id, width: w, height: h }),
                 run: (on) => post({ type: "run", id, on }),
+                lean: (...tilt) => post({ type: "call", id, method: "lean", args: tilt }),
                 dispose() {
                   send = null;
                   listeners.delete(id);

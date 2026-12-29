@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DepthPhoto } from "@/components/photo/DepthPhoto";
+import { TiltButton } from "@/components/photo/TiltButton";
 import { nav } from "@/content/clinic";
 import { fullPhotos } from "@/content/full-photos";
 
@@ -25,6 +26,7 @@ export default function NotFound() {
           ))}
         </ul>
       </div>
+      <TiltButton />
     </section>
   );
 }

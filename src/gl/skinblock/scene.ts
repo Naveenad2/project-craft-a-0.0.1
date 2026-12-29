@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { clamp, damp, lerp, smooth } from "../core/math";
 import type { StageScene } from "../core/engine";
+import { createLean } from "../core/lean";
+import { clamp, damp, lerp, smooth } from "../core/math";
 import { fetchBitmap } from "../core/program";
 import { createRenderer, studioEnvironment, warmUp } from "../core/studio";
 import type { Surface } from "../scenes";
@@ -158,6 +159,7 @@ export async function createSkinBlock(
   let height = 1;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const spin = { yaw: 0, pitch: 0, syaw: 0, spitch: 0, held: false };
+  const { tilt, lean, move: follow } = createLean();
   let wavelength: Wavelength = 940;
   let first = true;
   const beamColor = new THREE.Color(WAVELENGTHS[940].color);
@@ -177,6 +179,7 @@ export async function createSkinBlock(
       pointer.x = x;
       pointer.y = y;
     },
+    lean,
     drag(dx, dy) {
       spin.held = true;
       spin.yaw = clamp(spin.yaw - dx * 0.005, -1.15, 1.0);
@@ -205,6 +208,7 @@ export async function createSkinBlock(
       first = false;
       pointer.sx = damp(pointer.sx, pointer.x, 3, delta);
       pointer.sy = damp(pointer.sy, pointer.y, 3, delta);
+      follow(delta);
       if (!spin.held) {
         spin.yaw = damp(spin.yaw, 0, 0.9, delta);
         spin.pitch = damp(spin.pitch, 0, 0.9, delta);
@@ -217,8 +221,9 @@ export async function createSkinBlock(
       const wide = clamp((shot.distance - 5) / 8);
       const fit = aspect > 1.05 ? 1 + Math.max(0, 1.55 - aspect) * 0.5 : lerp(1.08, 1.72, wide) * (aspect < 0.6 ? 1.12 : 1);
       const sway = options.reducedMotion ? 0 : Math.sin(time * 0.35) * 0.035;
-      const yaw = shot.yaw + spin.syaw + pointer.sx * 0.1 + sway;
-      const pitch = clamp(shot.pitch + spin.spitch - pointer.sy * 0.05, -0.12, 1.2);
+      // Tilted, the block turns with the phone or tablet as if it stood on it.
+      const yaw = shot.yaw + spin.syaw + pointer.sx * 0.1 + sway - tilt.x * 0.26;
+      const pitch = clamp(shot.pitch + spin.spitch - pointer.sy * 0.05 + tilt.y * 0.16, -0.12, 1.2);
       const distance = shot.distance * fit;
       target.set(shot.target[0], shot.target[1], shot.target[2]);
       camera.position.set(
@@ -230,7 +235,7 @@ export async function createSkinBlock(
       camera.updateMatrixWorld();
 
       // Raking key from the upper left; the cursor leans it across the relief.
-      key.position.set(-4.6 + pointer.sx * 3.2, 6.2 + pointer.sy * 1.6, 5.4);
+      key.position.set(-4.6 + pointer.sx * 3.2 - tilt.x * 2.4, 6.2 + pointer.sy * 1.6 + tilt.y * 1.2, 5.4);
       key.target.position.set(0, -1.2, 0.8);
       key.intensity = 3.1 * shot.key;
       scene.environmentIntensity = 0.62 * shot.key;

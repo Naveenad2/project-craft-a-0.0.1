@@ -3,6 +3,7 @@ import { LitText } from "@/components/about/LitText";
 import { NameChain } from "@/components/about/NameChain";
 import { Visit } from "@/components/home/Visit";
 import { DepthPhoto } from "@/components/photo/DepthPhoto";
+import { TiltButton } from "@/components/photo/TiltButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Heading } from "@/components/ui/Heading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -58,6 +59,7 @@ export default function AboutPage() {
               turn="So we begin by listening, and treat only what we understand."
             />
           </div>
+          <TiltButton />
         </div>
       </section>
 

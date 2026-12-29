@@ -12,8 +12,8 @@ void main(){ vP = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 
 export const photoFragment = ({ lens = false, lite = false }) => `#version 300 es
 precision highp float;
 ${lens ? "#define LENS" : ""}
-// Touch screens have many more pixels to fill, and no pointer to swing the view far enough to need finer steps.
-const int STEPS = ${lite ? 5 : 10};
+// Touch screens have many more pixels to fill, and a smaller picture needs fewer steps to look whole.
+const int STEPS = ${lite ? 8 : 10};
 in vec2 vP; out vec4 outColor;
 uniform vec2 uRes;
 uniform vec2 uView;    // where the camera has moved, -1..1
@@ -80,16 +80,22 @@ vec3 develop(sampler2D photo, sampler2D depth, vec2 at, vec4 fit, vec4 plane, ve
     float l = textureLod(photo, hit.xy - vec2(e.x, 0.), relief.y).g, r = textureLod(photo, hit.xy + vec2(e.x, 0.), relief.y).g;
     float u = textureLod(photo, hit.xy - vec2(0., e.y), relief.y).g, d = textureLod(photo, hit.xy + vec2(0., e.y), relief.y).g;
     vec2 far = vec2(.012, .012 * size.x / size.y);
-    float zl = texture(depth, hit.xy - vec2(far.x, 0.)).r, zr = texture(depth, hit.xy + vec2(far.x, 0.)).r;
-    float zu = texture(depth, hit.xy - vec2(0., far.y)).r, zd = texture(depth, hit.xy + vec2(0., far.y)).r;
-    // Slopes that face the lamp brighten, slopes that face away fall into shade.
-    vec2 slope = vec2(r - l, d - u) * relief.x + vec2(zr - zl, zd - zu) * 1.1;
+    float z = texture(depth, hit.xy).r;
+    vec2 to = vec2(z - texture(depth, hit.xy - vec2(far.x, 0.)).r, z - texture(depth, hit.xy - vec2(0., far.y)).r);
+    vec2 on = vec2(texture(depth, hit.xy + vec2(far.x, 0.)).r - z, texture(depth, hit.xy + vec2(0., far.y)).r - z);
+    vec2 fine = vec2(r - l, d - u), form = (sign(to) + sign(on)) * min(abs(to), abs(on)), jump = max(abs(to), abs(on));
+    // Slopes that face the lamp brighten, slopes that face away fall into shade. Where the depth jumps or a dark thing
+    // meets a pale one there is no slope: light there would draw an outline.
+    vec2 slope = fine * relief.x * (1. - smoothstep(.25, .55, length(fine))) + form * 1.1 * smoothstep(.04, .3, z);
+    slope *= 1. - smoothstep(.07, .18, max(jump.x, jump.y));
     vec2 towards = lamp / sqrt(distance2 + .02);
     float facing = clamp(-dot(slope, towards), -.62, 1.);
     // Light lifts the skin's own colour. Only a trace of it comes back white, or skin turns to metal.
+    vec3 was = col;
     col *= 1. + pool * vec3(1.04, 1., .95) * (.28 + facing * 1.05);
     col += vec3(1., .86, .70) * pool * max(0., facing) * (.02 + lum(col) * .06);
-    col = min(col, mix(col, vec3(1.), .5));
+    // It eases towards white, so that what is pale already keeps its own shading.
+    col = min(col, max(was, 1. - .0289 / (max(col, .83) - .66)));
   }
   return col;
 }

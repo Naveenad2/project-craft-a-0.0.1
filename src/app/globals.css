@@ -660,6 +660,49 @@
       transform: rotate(1turn);
     }
   }
+  /* The tap that iPhones and iPads need before the photographs may follow a tilt. */
+  .tilt {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--header) + 0.35rem);
+    right: var(--gutter);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.25rem;
+    width: clamp(5.25rem, 11vw, 6.5rem);
+    aspect-ratio: 1;
+    border-radius: 999px;
+    font-size: clamp(0.8rem, 1.7vw, 0.92rem);
+    font-weight: 450;
+    line-height: 1.12;
+    text-align: center;
+    color: #fff;
+    background: rgb(10 42 73 / 0.62);
+    transition: background-color 0.4s ease;
+    animation: hero-in 1.1s var(--ease-out-soft) both;
+  }
+  /* A moment to read it, then it leaves. */
+  .tilt[data-given] {
+    background: rgb(15 127 114 / 0.9);
+    animation: tilt-out 0.7s ease 2.7s both;
+  }
+  @keyframes tilt-out {
+    to {
+      opacity: 0;
+    }
+  }
+  .tilt-device {
+    animation: tilt 2.8s var(--ease-in-out-soft) infinite alternate;
+  }
+  @keyframes tilt {
+    from {
+      transform: perspective(4.5rem) rotateY(-38deg) rotateZ(-6deg);
+    }
+    to {
+      transform: perspective(4.5rem) rotateY(38deg) rotateZ(6deg);
+    }
+  }
   .hero-foot {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) minmax(17rem, 21rem);
@@ -939,9 +982,26 @@
     transform: translateX(-50%);
     transition: filter 0.7s ease;
   }
+  /* Kept back until the script has joined the cells, so they are not seen moving into place. Three seconds at most. */
+  @media (scripting: enabled) {
+    .triad:not([data-live]) .triad-clip {
+      animation: kept-back 3s step-end;
+    }
+  }
+  @keyframes kept-back {
+    from {
+      opacity: 0;
+    }
+  }
   .triad[data-live] .triad-clip {
     display: block;
     will-change: clip-path;
+    animation: chain-in 0.5s ease;
+  }
+  @keyframes chain-in {
+    from {
+      opacity: 0;
+    }
   }
   .triad[data-live] .triad-cell {
     position: absolute;
@@ -1916,6 +1976,15 @@
     min-height: max(100svh, 50rem);
     padding-block: clamp(6.5rem, 10vw, 10rem) clamp(3rem, 5vw, 5rem);
   }
+  /* The words start at the top here, so the tap for tilting sits under them. */
+  .visit-head {
+    position: relative;
+  }
+  .visit-head .tilt {
+    top: calc(100% + 1.5rem);
+    right: auto;
+    left: 0;
+  }
   .book {
     align-self: center;
     padding: clamp(1.4rem, 2.6vw, 2.6rem);
@@ -1971,6 +2040,11 @@
     .visit-words {
       min-height: calc(100svh - 5.5rem);
       padding-top: calc(var(--header) + 1.5rem);
+    }
+    .visit-head .tilt {
+      top: calc(100% + 0.75rem);
+      right: 0;
+      left: auto;
     }
     .visit-pin::after {
       background: linear-gradient(rgb(0 36 64 / 0.62), rgb(0 36 64 / 0.1) 42%, rgb(0 36 64 / 0.82));
@@ -2747,6 +2821,14 @@
       background:
         linear-gradient(to top, rgb(14 8 14 / 0.94), rgb(14 8 14 / 0.8) 38%, transparent 68%),
         linear-gradient(rgb(0 20 38 / 0.4), transparent 22%);
+    }
+  }
+  /* A phone held sideways: the words fill the whole right side. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .passage .tilt {
+      top: 1rem;
+      right: auto;
+      left: var(--gutter);
     }
   }
   .lit {

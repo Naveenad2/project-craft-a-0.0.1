@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Arrow, Button } from "@/components/ui/Button";
+import { TiltButton } from "@/components/photo/TiltButton";
 import { photos } from "@/content/photos";
 import { mountStage, supportsWebGL2 } from "@/gl/core/stage";
 import type { HeroController } from "@/gl/hero/scene";
@@ -177,6 +178,7 @@ export function Hero() {
           <Button href="/contact#book">Book a consultation</Button>
         </div>
       </div>
+      <TiltButton />
     </section>
   );
 }

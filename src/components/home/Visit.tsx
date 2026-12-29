@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { DepthPhoto } from "@/components/photo/DepthPhoto";
+import { TiltButton } from "@/components/photo/TiltButton";
 import { Heading } from "@/components/ui/Heading";
 import { clinic } from "@/content/clinic";
 import { fullPhotos, type FullPhoto } from "@/content/full-photos";
@@ -20,9 +21,12 @@ export function Visit({ id = "visit", lead = false, photo = fullPhotos.kochi }: 
       </div>
       <div className="wrap visit-body">
         <div className="visit-words">
-          <Heading as={lead ? "h1" : "h2"} className="lg:max-w-[11ch]" turn="Begin with a message.">
-            Come and see us in Kochi.
-          </Heading>
+          <div className="visit-head">
+            <Heading as={lead ? "h1" : "h2"} className="lg:max-w-[11ch]" turn="Begin with a message.">
+              Come and see us in Kochi.
+            </Heading>
+            {lead && <TiltButton />}
+          </div>
           <div>
             <address className="t-lead not-italic">
               {clinic.address.lines.map((line) => (

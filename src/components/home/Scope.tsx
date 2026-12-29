@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { onTilt } from "@/lib/tilt";
 
 const SUBJECTS = [
   {
@@ -55,14 +56,16 @@ export function Scope({ children }: { children: ReactNode }) {
     let frame = 0;
     let last = 0;
     let near = false;
+    let tilt = { x: 0, y: 0 };
+    let level: (() => void) | undefined;
     let staying: ReturnType<typeof setTimeout> | undefined;
 
     const step = (now: number) => {
       const box = lens.getBoundingClientRect();
-      // It drifts across the skin as the page moves, and goes where the hand takes it.
+      // It drifts across the skin as the page moves, and goes where the hand takes it. The skin lies under the glass, so tilted it slides the other way.
       const drift = still ? 0 : ((box.top + box.height / 2) / window.innerHeight - 0.5) * 0.4;
       const clamp = (v: number) => Math.max(-RANGE, Math.min(RANGE, v));
-      const goal = { x: clamp(hand.current.x + drift * 0.35), y: clamp(hand.current.y + drift) };
+      const goal = { x: clamp(hand.current.x + drift * 0.35 - tilt.x * 0.2), y: clamp(hand.current.y + drift - tilt.y * 0.16) };
       const ease = still ? 1 : 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 9);
       last = now;
       at.x += (goal.x - at.x) * ease;
@@ -79,6 +82,13 @@ export function Scope({ children }: { children: ReactNode }) {
     const watch = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting;
       start();
+      level?.();
+      level = near
+        ? onTilt((x, y) => {
+            tilt = { x, y };
+            start();
+          })
+        : undefined;
       clearTimeout(staying);
       if (near) staying = setTimeout(() => setArrived(true), 900);
     });
@@ -87,6 +97,7 @@ export function Scope({ children }: { children: ReactNode }) {
     window.addEventListener("resize", start);
     return () => {
       watch.disconnect();
+      level?.();
       clearTimeout(staying);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", start);

@@ -3,6 +3,8 @@ export interface StageScene {
   resize(width: number, height: number, dpr: number): void;
   /** `time` and `delta` are in seconds. `delta` is clamped. Returns false when there was nothing new to draw. */
   update(time: number, delta: number): boolean | void;
+  /** The phone or tablet in the hand is being tilted: -1 to 1 each way, positive when the right or the bottom edge has moved away. */
+  lean?(x: number, y: number): void;
   dispose(): void;
 }
 

@@ -59,7 +59,7 @@ export const fullPhotos = {
   "laser-skin-toning": full(39542894, "tone", "#4c2612", "A person with long dark hair glancing sideways in golden light", { wideAt: "50% 40%", tallAt: "50% 35%" }),
   electrosurgery: full(40594081, "lens", "#8e8785", "A gloved hand holding a large lit magnifier", { wideAt: "50% 40%", tallAt: "50% 30%" }),
   "co2-laser-microneedling-rf": full(39303923, "needle", "#48332c", "A microneedling pen resting on a person’s forehead against a black background"),
-  mesotherapy: full(16100839, "serum", "#d7d7e6", "A glass pipette releasing clear lilac gel onto a white surface", { look: { relief: 0.8, reach: 0.034 } }),
+  mesotherapy: full(16100839, "serum", "#d7d7e6", "A glass pipette releasing clear lilac gel onto a white surface", { look: { relief: 0, reach: 0.034 } }),
   prp: full(33485852, "drop", "#bcc7c9", "A red drop resting above rings of ripples on still water", { look: { relief: 0, reach: 0.04 } }),
   "laser-hair-reduction": full(10822319, "handpiece", "#a27281", "A laser handpiece moving over the forearm of a person in an orange shirt"),
   "hair-and-scalp-assessment": full(41057961, "scalp", "#6b686d", "Gloved hands pressing a dermatoscope to a person’s scalp", { tallAt: "40% 60%" }),

@@ -1,5 +1,6 @@
-import { clamp, damp, smooth } from "../core/math";
 import type { StageScene } from "../core/engine";
+import { createLean } from "../core/lean";
+import { clamp, damp, lerp, smooth } from "../core/math";
 import { fetchBitmap, fullScreenTriangle, linkProgram } from "../core/program";
 import { HERO_FRAGMENT, HERO_SKY, HERO_VERTEX } from "./shader";
 
@@ -93,6 +94,7 @@ export async function createHero(canvas: HTMLCanvasElement, signal: AbortSignal,
   let since = 1;
   const light = { x: -0.25, y: 0.34 };
   const shift = { x: 0, y: 0 };
+  const { tilt, lean, move: follow } = createLean();
 
   const measure = () => {
     const host = canvas.getBoundingClientRect();
@@ -114,6 +116,7 @@ export async function createHero(canvas: HTMLCanvasElement, signal: AbortSignal,
     setScroll(amount) {
       scroll = clamp(amount);
     },
+    lean,
     resize(width, height, dpr) {
       ratio = dpr;
       canvas.width = Math.round(width * dpr);
@@ -150,6 +153,13 @@ export async function createHero(canvas: HTMLCanvasElement, signal: AbortSignal,
       shift.x = damp(shift.x, sx, 2.6, delta);
       shift.y = damp(shift.y, sy, 2.6, delta);
 
+      // Tilted, she stands out from the sky and the light runs to the edge that comes closer. A finger on the picture goes first.
+      follow(delta, pointer && held > 0 ? 0 : 1);
+      // It never runs further than her face, or there would be nothing left for it to show.
+      const lit = { x: lerp(light.x, 0.53, Math.abs(tilt.x)) - tilt.x * 0.21, y: light.y - tilt.y * 0.2 };
+      // Where the photograph ends at the edge of the screen, it can only move in from there.
+      const slide = Math.max(tilt.x * 9, view.width - box.left - box.width);
+
       const tall = view.width / view.height < 1 ? 1 : 0;
       gl.useProgram(skyProgram);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sky.frame);
@@ -163,9 +173,9 @@ export async function createHero(canvas: HTMLCanvasElement, signal: AbortSignal,
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u.res, canvas.width, canvas.height);
-      gl.uniform4f(u.rect, box.left * ratio, box.top * ratio, box.width * ratio, box.height * ratio);
-      gl.uniform2f(u.light, light.x, light.y);
-      gl.uniform2f(u.shift, shift.x, shift.y);
+      gl.uniform4f(u.rect, (box.left + slide) * ratio, (box.top + tilt.y * 6) * ratio, box.width * ratio, box.height * ratio);
+      gl.uniform2f(u.light, lit.x, lit.y);
+      gl.uniform2f(u.shift, shift.x + tilt.x * 1.3, shift.y + tilt.y * 1.2);
       gl.uniform1f(u.amount, smooth(0.1, 0.9, t));
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.scroll, scroll);
@@ -175,7 +185,7 @@ export async function createHero(canvas: HTMLCanvasElement, signal: AbortSignal,
       since += delta;
       if (since > 0.11) {
         since = 0;
-        options.onLight(light.x, light.y);
+        options.onLight(lit.x, lit.y);
       }
     },
     dispose() {

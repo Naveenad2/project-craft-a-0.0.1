@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { TiltButton } from "@/components/photo/TiltButton";
 import { mountScene, supportsWebGL2 } from "@/gl/core/stage";
 import type { Act } from "@/gl/skinblock/acts";
 import type { SkinBlockController, Wavelength } from "@/gl/skinblock/scene";
@@ -64,6 +65,7 @@ export function DepthStage({ act, reach, watch }: { act: Act; reach: string; wat
           )}
         </div>
       </div>
+      <TiltButton />
     </>
   );
 }

@@ -3,6 +3,7 @@ import type { FullPhoto } from "@/content/full-photos";
 import type { Layer } from "@/content/treatments";
 import { EDGE, tissueEdge } from "@/lib/tissue";
 import { DepthPhoto } from "./DepthPhoto";
+import { TiltButton } from "./TiltButton";
 
 interface Props {
   photo: FullPhoto;
@@ -39,6 +40,7 @@ export function Look({ photo, copy, children, ground, edge, scrim = "#002440", p
           picture
         )}
         <div className="look-copy wrap">{copy}</div>
+        <TiltButton />
       </section>
       <div className="look-over" style={{ backgroundColor: ground }}>
         <div className="look-edge" aria-hidden>
