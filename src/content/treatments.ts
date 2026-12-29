@@ -7,6 +7,8 @@ export interface Treatment {
   name: string;
   /** One line, used in lists. */
   line: string;
+  /** What people type when they look for this, and the lines shown under it in search results. */
+  search: { title: string; description: string };
   summary: string;
   areas: readonly Area[];
   layer: Layer;
@@ -29,6 +31,10 @@ export const treatments: readonly Treatment[] = [
     slug: "hydrafacial",
     name: "HydraFacial",
     line: "A vortex tip cleanses, extracts and hydrates in one visit",
+    search: {
+      title: "HydraFacial in Kochi: steps and aftercare",
+      description: "HydraFacial cleanses, clears blackheads and hydrates in one visit, with no recovery time. See each step and how to look after your skin in the first week.",
+    },
     summary:
       "A spiral tip spins fluid into a small vortex. It lifts away dead cells and debris while it lays serum down, so cleansing, exfoliation, extraction and hydration happen in one pass.",
     areas: ["Skin"],
@@ -66,6 +72,10 @@ export const treatments: readonly Treatment[] = [
     slug: "chemical-peel",
     name: "Chemical peel",
     line: "Fruit acids that lift away dull surface skin",
+    search: {
+      title: "Chemical peel in Kochi: depth and recovery",
+      description: "Superficial, medium and deep peels for dark spots, acne, dull skin and fine lines, chosen by a dermatologist for your skin tone. What happens, and how skin heals.",
+    },
     summary:
       "A solution of fruit acids or plant extracts loosens the outermost layer of skin so it sheds evenly. How deep it goes is chosen for your skin and for what you want to change.",
     areas: ["Skin"],
@@ -99,6 +109,10 @@ export const treatments: readonly Treatment[] = [
     slug: "laser-skin-toning",
     name: "Laser skin toning",
     line: "Short pulses of light for pigment, tan and uneven tone",
+    search: {
+      title: "Laser skin toning and carbon peel in Kochi",
+      description: "Short laser pulses for tan, freckles, melasma and uneven tone, including the carbon (Hollywood) peel. Settings are matched to deeper skin tones.",
+    },
     summary:
       "Very short pulses of laser light break pigment into particles small enough for your body to clear. The same device performs the carbon peel, often called the Hollywood peel.",
     areas: ["Skin", "Body"],
@@ -131,6 +145,10 @@ export const treatments: readonly Treatment[] = [
     slug: "co2-laser-microneedling-rf",
     name: "CO₂ laser and microneedling RF",
     line: "Scars, stretch marks and lines, treated at the depth they start",
+    search: {
+      title: "Acne scar treatment in Kochi: CO₂ laser and RF",
+      description: "CO₂ laser and microneedling RF for acne scars, stretch marks, open pores and lines, treated at the depth they start. What happens and how skin recovers.",
+    },
     summary:
       "One device, two approaches. Fine needles carry radio-frequency heat into the dermis, where collagen is made. The CO₂ laser resurfaces from the top down.",
     areas: ["Skin", "Body"],
@@ -164,6 +182,10 @@ export const treatments: readonly Treatment[] = [
     slug: "mesotherapy",
     name: "Mesotherapy",
     line: "Vitamins and plant extracts delivered beneath the surface",
+    search: {
+      title: "Mesotherapy for skin in Kochi",
+      description: "Vitamins and plant extracts delivered just beneath the surface with a dermapen, for dry, tired or uneven skin. How it feels, and what happens at each step.",
+    },
     summary:
       "A fine microneedling pen opens tiny channels and carries a blend of vitamins and plant extracts beneath the skin, where a cream cannot reach.",
     areas: ["Skin"],
@@ -192,6 +214,10 @@ export const treatments: readonly Treatment[] = [
     slug: "prp",
     name: "Platelet-rich plasma",
     line: "Your own plasma, used to support hair and skin",
+    search: {
+      title: "PRP treatment for hair and skin in Kochi",
+      description: "Platelet-rich plasma uses your own blood to support thinning hair and skin renewal. How a session works, and why the cause of hair fall comes first.",
+    },
     summary:
       "A small sample of your blood is spun to separate the plasma, which is rich in platelets and growth factors. It then goes back into your scalp or skin, where it supports the follicles.",
     areas: ["Hair", "Skin"],
@@ -224,6 +250,10 @@ export const treatments: readonly Treatment[] = [
     slug: "laser-hair-reduction",
     name: "Laser hair reduction",
     line: "Three wavelengths, for fine and coarse hair on any area",
+    search: {
+      title: "Laser hair reduction in Kochi",
+      description: "Diode laser hair reduction, often called laser hair removal, for face and body. Three wavelengths, with 1060 nm for deeper skin tones. Vyttila, Kochi.",
+    },
     summary:
       "Light travels down the hair, and pigment in the shaft turns it to heat at the root. Treated hair sheds, and regrowth is slower and finer over a course of sessions.",
     areas: ["Body", "Hair"],
@@ -257,6 +287,10 @@ export const treatments: readonly Treatment[] = [
     slug: "electrosurgery",
     name: "Electrosurgery",
     line: "Precise removal of warts, skin tags and moles",
+    search: {
+      title: "Wart, skin tag and mole removal in Kochi",
+      description: "Electrosurgery removes warts, skin tags and moles with fine radio waves and little bleeding. A dermatologist examines every growth before it is removed.",
+    },
     summary:
       "A fine tip delivers high-frequency radio waves that separate soft tissue precisely and with minimal bleeding. It is a small, controlled procedure for growths you want removed.",
     areas: ["Skin", "Body"],
@@ -288,6 +322,10 @@ export const treatments: readonly Treatment[] = [
     slug: "botox",
     name: "Botox",
     line: "Softens frown lines, crow’s feet and forehead lines",
+    search: {
+      title: "Botox in Kochi: frown and forehead lines",
+      description: "A few very small injections soften frown lines, crow’s feet and forehead lines without stopping your expressions. Little to no recovery, and never permanent.",
+    },
     summary:
       "Small injections of botulinum toxin relax the muscles that fold the skin when you frown, squint or raise your brows. As the muscle rests, the lines over it soften.",
     areas: ["Skin"],
@@ -319,6 +357,10 @@ export const treatments: readonly Treatment[] = [
     slug: "dermal-fillers",
     name: "Dermal fillers",
     line: "Restores volume to lips, under-eyes, contours and deep scars",
+    search: {
+      title: "Dermal fillers in Kochi",
+      description: "Fillers restore volume to lips, under-eyes, contours and deep scars. A visit takes 30 to 60 minutes, and results last from 4 months to 2 years, by type.",
+    },
     summary:
       "A soft gel is placed beneath the skin with a fine needle to restore lost volume, soften creases and support contours, from the under-eyes to the lips and jaw.",
     areas: ["Skin"],
@@ -355,6 +397,10 @@ export const assessment: Treatment = {
   slug: "hair-and-scalp-assessment",
   name: "Hair and scalp assessment",
   line: "Find the cause before choosing the treatment",
+  search: {
+    title: "Hair fall and scalp assessment in Kochi",
+    description: "Hair falling or thinning? We examine your hair and scalp to find the cause first, from low iron to hormones, then choose the treatment. Vyttila, Kochi.",
+  },
   summary:
     "Hair fall is a symptom. Low iron, hormones, thyroid changes, the months after childbirth, stress and recent illness can all cause it, and each needs a different answer.",
   areas: ["Hair"],

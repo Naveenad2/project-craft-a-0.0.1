@@ -12,6 +12,10 @@ export interface Article {
   /** Second half of the title, set in italic. */
   turn?: string;
   intro: string;
+  /** What people type when they look for this, and the lines shown under it in search results. */
+  search: { title: string; description: string };
+  published: string;
+  updated: string;
   photo: string;
   topic: string;
   body: readonly Block[];
@@ -25,6 +29,12 @@ export const articles: readonly Article[] = [
     title: "Your hair is falling today.",
     turn: "The reason may be months old.",
     intro: "Shedding rarely starts when something goes wrong. It starts 8 to 12 weeks later, which is why the cause is so easy to miss.",
+    search: {
+      title: "Why hair falls 2 to 3 months after illness or stress",
+      description: "Shedding usually starts 8 to 12 weeks after its cause: illness, childbirth, stress, low iron or a new medicine. What to look for, and when to see a doctor.",
+    },
+    published: "2026-12-28",
+    updated: "2026-12-29",
     photo: "hair-scalp",
     topic: "Hair",
     body: [
@@ -50,6 +60,12 @@ export const articles: readonly Article[] = [
     title: "The first week",
     turn: "after a HydraFacial.",
     intro: "There is no recovery time, but your skin has just been exfoliated. A few simple habits help the result last.",
+    search: {
+      title: "HydraFacial aftercare: the first week, day by day",
+      description: "When you can wear make-up, exercise and use acids again after a HydraFacial, and the signs that mean you should call the clinic.",
+    },
+    published: "2026-12-28",
+    updated: "2026-12-29",
     photo: "gel",
     topic: "Skin",
     body: [
@@ -71,6 +87,12 @@ export const articles: readonly Article[] = [
     title: "Chemical peels,",
     turn: "explained by depth.",
     intro: "Superficial, medium and deep are not marketing words. They describe how far a peel travels, and depth decides both the result and the recovery.",
+    search: {
+      title: "Superficial, medium and deep chemical peels explained",
+      description: "How far each chemical peel travels into the skin, what it can help with, how long recovery takes, and why skin tone changes the plan.",
+    },
+    published: "2026-12-28",
+    updated: "2026-12-29",
     photo: "chemical-peel",
     topic: "Skin",
     body: [
@@ -96,6 +118,12 @@ export const articles: readonly Article[] = [
     title: "What happens",
     turn: "in a laser toning session.",
     intro: "Laser toning is quick, and most of the work is in the preparation. Here is a visit from start to finish.",
+    search: {
+      title: "What happens in a laser toning session, step by step",
+      description: "A laser toning visit from start to finish: working out the pigment, eye protection, the carbon layer, quick pulses and the sunscreen that follows.",
+    },
+    published: "2026-12-28",
+    updated: "2026-12-29",
     photo: "laser-skin-toning",
     topic: "Laser",
     body: [
@@ -121,6 +149,12 @@ export const articles: readonly Article[] = [
     title: "Dark patches:",
     turn: "what causes them, and what helps.",
     intro: "Hyperpigmentation is one of the most common reasons people see a dermatologist, and one of the easiest to treat wrongly.",
+    search: {
+      title: "Dark patches on skin: causes, and what helps",
+      description: "Sun, hormones, inflammation and some medicines can all darken skin. What helps, from daily sunscreen to peels and laser, and which creams to be careful with.",
+    },
+    published: "2026-12-28",
+    updated: "2026-12-29",
     photo: "lines",
     topic: "Skin",
     body: [
@@ -143,6 +177,9 @@ export const articles: readonly Article[] = [
 ];
 
 export const findArticle = (slug: string) => articles.find((a) => a.slug === slug);
+
+/** Both halves of the title as one line, without the full stop. */
+export const fullTitle = ({ title, turn }: Article) => [title, turn].filter(Boolean).join(" ").replace(/\.$/, "");
 
 /** Reading time from the words on the page, at 200 words a minute. */
 export function readingMinutes(article: Article) {

@@ -68,11 +68,11 @@ export function Header() {
   const close = () => setOpen(false);
   return (
     <header ref={header} className="site-header" data-tone="dark">
-      <div className="wrap relative flex h-[var(--header)] items-center justify-between gap-4 sm:gap-8">
+      <div className="wrap relative flex h-[var(--header)] items-center justify-between gap-4 sm:gap-8 lg:gap-6 xl:gap-8">
         <Link href="/" aria-label="Craft Aesthetic Labs, home" className="shrink-0 py-2">
-          <Logo className="h-[clamp(27px,8vw,34px)] w-auto sm:h-[38px]" />
+          <Logo className="h-[clamp(22px,8vw,34px)] w-auto sm:h-[38px]" />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-[clamp(1.4rem,2.4vw,2.6rem)] lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-[clamp(1.1rem,min(2.4vw,4.6vw-1.75rem),2.6rem)] whitespace-nowrap lg:flex">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="nav-link" aria-current={pathname.startsWith(item.href) ? "page" : undefined}>
               {item.label}
@@ -99,7 +99,7 @@ export function Header() {
       <dialog ref={dialog} onClose={close} onCancel={close} className="menu" aria-label="Menu">
         <div className="flex h-full flex-col overflow-y-auto overscroll-contain" data-lenis-prevent>
           <div className="wrap flex h-[var(--header)] shrink-0 items-center justify-between">
-            <Logo className="h-[clamp(27px,8vw,34px)] w-auto" />
+            <Logo className="h-[clamp(22px,8vw,34px)] w-auto" />
             <button type="button" onClick={close} className="grid size-12 place-items-center rounded-full border border-white/35" autoFocus>
               <span className="sr">Close menu</span>
               <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.4" aria-hidden>
@@ -141,7 +141,7 @@ export function Header() {
 
 function HeaderCta() {
   return (
-    <Button href="/contact#book" className="hidden! sm:inline-flex!">
+    <Button href="/contact#book" className="hidden! min-[700px]:inline-flex!">
       Book a consultation
     </Button>
   );

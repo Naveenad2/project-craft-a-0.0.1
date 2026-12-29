@@ -1,4 +1,12 @@
+import { clinic } from "./clinic";
+
 export const faqs: readonly { q: string; a: string; href?: string; link?: string }[] = [
+  {
+    q: "What does the clinic treat?",
+    a: "Skin, hair and body concerns: hair fall and thinning, acne and its scars, pigmentation, melasma and tan, unwanted hair, warts, skin tags and moles, stretch marks, dull skin and early lines. Every visit starts with a consultation.",
+    href: "/treatments",
+    link: "See every treatment",
+  },
   {
     q: "Do I need a consultation before a treatment?",
     a: "Yes. Every treatment starts with understanding your concern and examining your skin or scalp. Sometimes the best plan is a cream, a blood test or simply time, and we will tell you so.",
@@ -26,5 +34,17 @@ export const faqs: readonly { q: string; a: string; href?: string; link?: string
   {
     q: "What will it cost?",
     a: "Cost depends on the area and the number of sessions, so we do not publish a price list. Message us on WhatsApp with what you have in mind and we will tell you what to expect.",
+  },
+  {
+    q: "How do I book an appointment?",
+    a: `Message us on WhatsApp or call ${clinic.phone.display}. Tell us what is bothering you and when you are free. Please check the week’s opening hours with us before you set out.`,
+    href: "/contact",
+    link: "Choose a day and time",
+  },
+  {
+    q: "Where is the clinic?",
+    a: `On the 5th floor of Imperial Amity, on NH 66 (the NH Bypass) at Chalikkavattom, Vyttila, Kochi ${clinic.address.postalCode}. It is near Tata Croma.`,
+    href: "/contact#find-us",
+    link: "See the building in 3D",
   },
 ];

@@ -32,18 +32,20 @@ export function Triad() {
           <p className="t-lead max-w-[34ch]">
             A change in one often starts in another. We bring dermatology, trichology and laser care together, so you see one team and get one plan.
           </p>
-          <ul className="flex flex-wrap content-start gap-2.5" aria-live="polite" aria-label={`Treatments for ${CELLS[active].name.toLowerCase()}`}>
-            {CELLS[active].services.map((slug, i) => {
-              const service = findService(slug)!;
-              return (
-                <li key={`${CELLS[active].key}-${slug}`} className="pop" style={{ animationDelay: `${i * 45}ms` }}>
-                  <Link href={`/treatments/${slug}`} prefetch className="chip hover:border-ink hover:bg-ink hover:text-white">
-                    {service.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {/* All three lists share one space, so the page keeps its length whichever is showing. */}
+          <div className="grid" aria-live="polite">
+            {CELLS.map((cell, i) => (
+              <ul key={cell.key} data-on={active === i || undefined} className="triad-list" aria-label={`Treatments for ${cell.name.toLowerCase()}`}>
+                {cell.services.map((slug, k) => (
+                  <li key={slug} style={{ animationDelay: `${k * 45}ms` }}>
+                    <Link href={`/treatments/${slug}`} prefetch className="chip hover:border-ink hover:bg-ink hover:text-white">
+                      {findService(slug)!.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
     </section>

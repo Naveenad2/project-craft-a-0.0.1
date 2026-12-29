@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { clinic } from "@/content/clinic";
-import { shareImage } from "@/lib/share";
+import { pageMeta } from "@/lib/seo";
 
 const description = "What this site does with your information: what stays on your device, and what leaves it.";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description,
-  alternates: { canonical: "/privacy" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "Privacy", description, url: "/privacy", images: shareImage("home") },
-};
+export const metadata: Metadata = pageMeta({ path: "/privacy", title: "Privacy", description, image: "home" });
 
 export default function PrivacyPage() {
   return (

@@ -45,7 +45,7 @@ export function Visit({ id = "visit", lead = false, photo = fullPhotos.kochi }: 
             </p>
           </div>
         </div>
-        <BookingForm />
+        <BookingForm as={lead ? "h2" : "h3"} />
       </div>
     </section>
   );

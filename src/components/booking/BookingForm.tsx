@@ -10,7 +10,7 @@ const DAYS = ["Any day", "Weekday", "Weekend"] as const;
 const TIMES = ["Any time", "Morning", "Afternoon", "Evening"] as const;
 
 /** Writes the message for the visitor and hands it to WhatsApp. Nothing is sent to, or kept by, this site. */
-export function BookingForm({ about = "" }: { about?: string }) {
+export function BookingForm({ about = "", as: Title = "h3" }: { about?: string; as?: "h2" | "h3" }) {
   const id = useId();
   const [name, setName] = useState("");
   const [concern, setConcern] = useState(about);
@@ -33,7 +33,7 @@ export function BookingForm({ about = "" }: { about?: string }) {
   return (
     <form className="book" action={`https://wa.me/${clinic.whatsapp}`} target="_blank" onSubmit={submit}>
       <input type="hidden" name="text" value={greeting} />
-      <h3 className="t-h3">Ask for a time that suits you</h3>
+      <Title className="t-h3">Ask for a time that suits you</Title>
       <div className="mt-6 grid gap-6">
         <div>
           <label htmlFor={`${id}-name`}>Your name</label>

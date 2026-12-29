@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
 import { photographers } from "@/content/credits";
-import { clinic } from "@/content/clinic";
-import { shareImage } from "@/lib/share";
+import { pageMeta } from "@/lib/seo";
 
 const description = "The photographers whose pictures appear on this site, and the open work it is built with.";
 
-export const metadata: Metadata = {
-  title: "Credits",
-  description,
-  alternates: { canonical: "/credits" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "Credits", description, url: "/credits", images: shareImage("home") },
-};
+export const metadata: Metadata = pageMeta({ path: "/credits", title: "Credits", description, image: "home" });
 
 export default function CreditsPage() {
   return (

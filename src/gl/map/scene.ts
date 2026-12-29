@@ -178,7 +178,7 @@ export async function createMap(canvas: Surface, signal: AbortSignal, options: M
     const aspect = width / height;
     const slope = Math.tan(LENS / 2);
     // Floor numbers on the left, the clinic's name on the right, and the building in what is left between them.
-    const [before, after] = (width < 560 ? [40, 118] : [58, 222]).map((room) => room * pose.labels);
+    const [before, after] = (width < 560 ? [40, 132] : [58, 222]).map((room) => room * pose.labels);
     const left = words * width + before;
     const free = width - after - left;
     const distance = Math.max(pose.tall / (2 * slope), (pose.wide * height) / (2 * slope * free));
@@ -231,7 +231,7 @@ export async function createMap(canvas: Surface, signal: AbortSignal, options: M
     const flag = edge(OURS, 1);
     const [low, high] = [0, top(LEVELS - 1) + lift[LEVELS]].map((z) => corners.map(([x, y]) => put(x, y, z)));
     const faces = [high, ...low.map((_, i) => [low[i], low[(i + 1) % 4], high[(i + 1) % 4], high[i]])];
-    const flagWide = width < 560 ? 118 : 206;
+    const flagWide = width < 560 ? 124 : 206;
     /** Is there room for a name here, clear of the words, the building, its floor numbers and the clinic's flag? */
     const fits = ([x, y]: Point, half: number) =>
       x - half > words * width + 22 &&

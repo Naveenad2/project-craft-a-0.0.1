@@ -125,7 +125,8 @@ export function PhotoChain({ cells, active, onChange, eager, className = "" }: P
             className="triad-cell"
             aria-pressed={active === i}
             onClick={() => onChange(i)}
-            onPointerEnter={(e) => e.pointerType === "mouse" && onChange(i)}
+            // Only a hand on the mouse counts, not the page scrolling past a pointer at rest.
+            onPointerMove={(e) => e.pointerType === "mouse" && (e.movementX || e.movementY) && onChange(i)}
             onFocus={() => onChange(i)}
           >
             <Image loading={eager ? "eager" : "lazy"} src={cell.photo.src} alt="" width={cell.photo.width} height={cell.photo.height} sizes="(max-width: 700px) 60vw, 46vw" style={{ objectPosition: cell.photo.focus }} />

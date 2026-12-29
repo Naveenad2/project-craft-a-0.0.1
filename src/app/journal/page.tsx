@@ -3,22 +3,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { Look } from "@/components/photo/Look";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Arrow } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
-import { clinic } from "@/content/clinic";
 import { getFullPhoto } from "@/content/full-photos";
-import { articles, readingMinutes, type Article } from "@/content/journal";
+import { articles, fullTitle, readingMinutes, type Article } from "@/content/journal";
 import { getPhoto } from "@/content/photos";
-import { shareImage } from "@/lib/share";
+import { crumbs, listNode, pageNode } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
 const description = "Short, plain articles on hair fall, pigmentation, peels, laser and aftercare from Craft Aesthetic Labs in Kochi.";
 
-export const metadata: Metadata = {
-  title: "Journal",
-  description,
-  alternates: { canonical: "/journal" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "Journal", description, url: "/journal", images: shareImage("journal") },
-};
+const title = "Skin and hair journal";
+
+export const metadata: Metadata = pageMeta({ path: "/journal", title, description, image: "journal", shareTitle: "Journal" });
+
+const list = listNode("/journal", articles.map((article) => ({ name: fullTitle(article), path: `/journal/${article.slug}` })));
+const graph = [pageNode("CollectionPage", "/journal", title, description, { mainEntity: { "@id": list["@id"] } }), list, crumbs(["Journal", "/journal"])];
 
 export default function JournalPage() {
   const [first, ...rest] = articles;
@@ -54,6 +55,7 @@ export default function JournalPage() {
         </div>
       }
     >
+      <JsonLd graph={graph} />
       <section data-tone="light" aria-label="More articles" className="wrap pt-[clamp(2rem,5vw,5rem)] pb-[var(--section)]">
         <ul className="stories">
           {rest.map((article) => (

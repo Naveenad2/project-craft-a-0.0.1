@@ -31,6 +31,7 @@ export function createEngine(scene: StageScene, gl: WebGL2RenderingContext, { ra
   let timer: ReturnType<typeof setTimeout> | undefined;
   let checks = 0;
   let slow = 0;
+  let shown = false;
 
   /** Still busy with the last picture? */
   const busy = () => {
@@ -41,13 +42,27 @@ export function createEngine(scene: StageScene, gl: WebGL2RenderingContext, { ra
     return false;
   };
 
+  const paint = (now: number, seconds: number) => {
+    if (scene.update(now / 1000, seconds) === false) return false;
+    if (fence) gl.deleteSync(fence);
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return (shown = true);
+  };
+
+  /** A new size empties the canvas. It is filled again at once, or the page would flash through for a moment. */
+  const fit = () => {
+    scene.resize(width, height, ratio);
+    if (shown) paint(last || performance.now(), 0);
+  };
+
   const check = () => {
     checks += 1;
     if (busy()) slow += 1;
     if (checks < SAMPLE) return;
     if (slow > SAMPLE * 0.5 && ratio > minRatio) {
       ratio = Math.max(minRatio, ratio * 0.82);
-      scene.resize(width, height, ratio);
+      fit();
     }
     checks = 0;
     slow = 0;
@@ -58,9 +73,7 @@ export function createEngine(scene: StageScene, gl: WebGL2RenderingContext, { ra
     if (!width || !height || busy()) return;
     const elapsed = last ? now - last : 16;
     last = now;
-    if (scene.update(now / 1000, Math.min(elapsed, 50) / 1000) === false) return;
-    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    gl.flush();
+    if (!paint(now, Math.min(elapsed, 50) / 1000)) return;
     if (ratio > minRatio) {
       clearTimeout(timer);
       timer = setTimeout(check, BUDGET_MS);
@@ -80,14 +93,14 @@ export function createEngine(scene: StageScene, gl: WebGL2RenderingContext, { ra
     size(w, h) {
       width = w;
       height = h;
-      if (w && h) scene.resize(w, h, ratio);
+      if (w && h) fit();
     },
     run(on) {
       stop();
       if (on) raf = requestAnimationFrame(tick);
     },
     draw() {
-      if (width && height) scene.update(performance.now() / 1000, 0.016);
+      if (width && height) paint(performance.now(), 0.016);
     },
     dispose() {
       stop();

@@ -2,6 +2,7 @@ import { capsuleChain } from "@/lib/capsules";
 
 const RADIUS = 21;
 const chain = capsuleChain({ spans: [62, 112, 48], radius: RADIUS, neck: 1.6, fillet: 3.4, inset: 1 });
+/** Each word is written with a space after it, so voice control and screen readers hear three words. */
 const words = ["CRAFT", "AESTHETIC", "LABS"];
 
 /** The clinic's wordmark, redrawn as a single outline in the current text colour. */
@@ -19,7 +20,7 @@ export function Logo({ className, title = "Craft Aesthetic Labs" }: { className?
           dominantBaseline="central"
           style={{ font: "300 17.5px var(--font-sans)", letterSpacing: "0.045em" }}
         >
-          {words[i]}
+          {`${words[i]} `}
         </text>
       ))}
     </svg>

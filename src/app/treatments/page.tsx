@@ -3,21 +3,23 @@ import { DepthIndex } from "@/components/treatment/DepthIndex";
 import { AskButton } from "@/components/chat/AskButton";
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
-import { clinic } from "@/content/clinic";
-import { shareImage } from "@/lib/share";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { services } from "@/content/treatments";
+import { crumbs, listNode, pageNode } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
-const description = "Skin, hair and body treatments at Craft Aesthetic Labs in Vyttila, Kochi, arranged by how deep they work: HydraFacial, peels, laser, microneedling RF, PRP, Botox and fillers.";
+const title = "Skin, hair and laser treatments in Kochi";
+const description = "HydraFacial, peels, laser toning, CO₂ laser, microneedling RF, PRP, laser hair reduction, Botox and fillers, arranged by how deep each one works in the skin.";
 
-export const metadata: Metadata = {
-  title: "Treatments by depth",
-  description,
-  alternates: { canonical: "/treatments" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "Treatments by depth", description, url: "/treatments", images: shareImage("treatments") },
-};
+export const metadata: Metadata = pageMeta({ path: "/treatments", title, description, image: "treatments", shareTitle: "Treatments by depth" });
+
+const list = listNode("/treatments", services.map(({ slug, name }) => ({ name, path: `/treatments/${slug}` })));
+const graph = [pageNode("CollectionPage", "/treatments", title, description, { mainEntity: { "@id": list["@id"] } }), list, crumbs(["Treatments", "/treatments"])];
 
 export default function TreatmentsPage() {
   return (
     <>
+      <JsonLd graph={graph} />
       <DepthIndex />
       <section data-tone="light" className="relative bg-white py-[var(--section)]">
         <div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end">

@@ -140,9 +140,6 @@ export function Hero() {
           <div className="hero-lead">
             <p className="t-lead">Dermatologist-led care for skin, hair and body in Vyttila, Kochi.</p>
             <div className="hero-actions">
-              <Button href="/contact#book" className="sm:hidden!">
-                Book a consultation
-              </Button>
               <button type="button" className="ask" onClick={() => openAssistant()}>
                 <svg className="ask-ring" viewBox="0 0 120 120" aria-hidden>
                   <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray="0.1 5.66" strokeLinecap="round" />
@@ -174,6 +171,10 @@ export function Hero() {
             </p>
           </div>
           <LightPanel ref={panel} />
+        </div>
+        {/* Phones only. From 700 px up the header holds this button. */}
+        <div className="hero-book">
+          <Button href="/contact#book">Book a consultation</Button>
         </div>
       </div>
     </section>

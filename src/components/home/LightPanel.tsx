@@ -37,7 +37,8 @@ export function LightPanel({ ref, className = "" }: { ref?: Ref<LightPanelHandle
     <figure className={`light-panel ${className}`} aria-label="A live reading of light, texture and redness where the light falls on the photograph">
       <figcaption className="mb-3 flex items-baseline justify-between gap-4">
         <span className="text-[1.02rem] font-[450]">Under your light</span>
-        <span className="text-[0.82rem] text-white/70">0 to 100</span>
+        <span className="light-scale text-[0.82rem] text-white/70">0 to 100</span>
+        <span className="light-short text-[0.82rem] text-white/70">Not a diagnosis</span>
       </figcaption>
       <dl ref={root} className="grid gap-2" aria-hidden>
         {ROWS.map(({ key, label }) => (
@@ -50,7 +51,9 @@ export function LightPanel({ ref, className = "" }: { ref?: Ref<LightPanelHandle
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[0.82rem] leading-snug text-white/70">Read from this photograph as you move. Not a diagnosis.</p>
+      <p className="mt-3 text-[0.82rem] leading-snug text-white/70">
+        Read from this photograph as you move. <span className="whitespace-nowrap">Not a diagnosis.</span>
+      </p>
     </figure>
   );
 }

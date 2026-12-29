@@ -3,20 +3,21 @@ import { LitText } from "@/components/about/LitText";
 import { NameChain } from "@/components/about/NameChain";
 import { Visit } from "@/components/home/Visit";
 import { DepthPhoto } from "@/components/photo/DepthPhoto";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Heading } from "@/components/ui/Heading";
 import { Reveal } from "@/components/ui/Reveal";
 import { clinic } from "@/content/clinic";
 import { fullPhotos } from "@/content/full-photos";
-import { shareImage } from "@/lib/share";
+import { crumbs, pageNode } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 
-const description = `${clinic.name}, formerly ${clinic.formerName}, is a dermatologist-led skin, hair and body clinic in Vyttila, Kochi, established under the auspices of ${clinic.parent}.`;
+const title = "About the clinic and its doctors";
+const description = `${clinic.name}, formerly ${clinic.formerName}, is a dermatologist-led skin, hair and body clinic in Vyttila, Kochi, led by ${clinic.doctors.join(" and ")}.`;
 
-export const metadata: Metadata = {
-  title: "About the clinic",
-  description,
-  alternates: { canonical: "/about" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "About the clinic", description, url: "/about", images: shareImage("about") },
-};
+export const metadata: Metadata = pageMeta({ path: "/about", title, description, image: "about", shareTitle: "About the clinic" });
+
+const graph = [pageNode("AboutPage", "/about", title, description, { mainEntity: { "@id": `${siteUrl}/#clinic` } }), crumbs(["About", "/about"])];
 
 const PRINCIPLES = [
   { title: "Cause before treatment", text: "Hair fall, dark patches and breakouts are symptoms. We look for the reason first, and suggest tests only when they would change the plan." },
@@ -28,6 +29,7 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd graph={graph} />
       <section data-tone="light" className="bg-mist pt-[calc(var(--header)+clamp(2rem,7svh,5rem))] pb-[var(--section)]">
         <div className="wrap">
           <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">

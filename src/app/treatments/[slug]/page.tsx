@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { AskButton } from "@/components/chat/AskButton";
 import { Look } from "@/components/photo/Look";
 import { DepthStage } from "@/components/treatment/DepthStage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PhotoCards } from "@/components/treatment/PhotoCards";
 import { PhotoDrop } from "@/components/treatment/PhotoDrop";
 import { StepChain } from "@/components/treatment/StepChain";
@@ -19,11 +19,12 @@ import { Reveal } from "@/components/ui/Reveal";
 import { clinic } from "@/content/clinic";
 import { layers, scenes, stations } from "@/content/depths";
 import { getFullPhoto } from "@/content/full-photos";
+import { articles, fullTitle } from "@/content/journal";
 import { getPhoto } from "@/content/photos";
 import { findService, services } from "@/content/treatments";
-import { siteUrl } from "@/lib/site";
+import { treatmentNodes } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 import { askAbout, whatsappLink } from "@/lib/whatsapp";
-import { shareImage } from "@/lib/share";
 
 /** The same page for everyone: built once, prefetched whole, and a real 404 for unknown names. */
 export const ensureStatic = "navigation";
@@ -38,54 +39,23 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/treatments/[slug]">): Promise<Metadata> {
   const item = findService((await params).slug);
   if (!item) return {};
-  const title = `${item.name} in Kochi`;
-  const url = `/treatments/${item.slug}`;
-  return {
-    title,
-    description: `${item.line}. ${item.depth}. Dermatologist-led care at ${clinic.name}, Vyttila.`,
-    alternates: { canonical: url },
-    openGraph: { type: "article", siteName: clinic.name, locale: "en_IN", title, description: item.summary, url, images: shareImage(item.slug) },
-  };
+  return pageMeta({ path: `/treatments/${item.slug}`, ...item.search, image: item.slug, shareTitle: `${item.name} in Kochi` });
 }
 
-export default function TreatmentPage({ params }: PageProps<"/treatments/[slug]">) {
-  return <Suspense fallback={<div className="min-h-screen bg-mist" />}>{params.then(({ slug }) => <Treatment slug={slug} />)}</Suspense>;
-}
-
-function Treatment({ slug }: { slug: string }) {
-  const item = findService(slug);
+/** No loading boundary here on purpose: with one, the words arrive hidden at the end of the page, out of reach of readers and crawlers without scripts. */
+export default async function TreatmentPage({ params }: PageProps<"/treatments/[slug]">) {
+  const item = findService((await params).slug);
   if (!item) notFound();
 
   const layer = layers[item.layer];
   const scene = scenes[item.slug];
   const dark = layer.tone === "dark";
   const surface = { background: layer.ground, color: dark ? "#fff" : "var(--color-ink)" };
-  const url = `${siteUrl}/treatments/${item.slug}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "MedicalProcedure",
-        "@id": `${url}#procedure`,
-        name: item.name,
-        description: item.summary,
-        url,
-        howPerformed: item.steps.map((step) => `${step.title}: ${step.text}`).join(" "),
-        followup: item.aftercare?.map((step) => `${step.when}: ${step.text}`).join(" "),
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Treatments", item: `${siteUrl}/treatments` },
-          { "@type": "ListItem", position: 2, name: item.name, item: url },
-        ],
-      },
-    ],
-  };
+  const reading = articles.filter(({ related }) => related.includes(item.slug));
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd graph={treatmentNodes(item)} />
 
       <section data-tone={layer.tone} className="t-hero" style={surface}>
         <div className="wrap t-hero-grid">
@@ -188,6 +158,21 @@ function Treatment({ slug }: { slug: string }) {
               </AskButton>
             </div>
             <Accordion items={item.questions} name="treatment-faq" />
+
+            {reading.length > 0 && (
+              <>
+                <h2 className="t-h3">Read before you come</h2>
+                <ul className="sheet-notes">
+                  {reading.map((article) => (
+                    <li key={article.slug}>
+                      <Link className="link" href={`/journal/${article.slug}`}>
+                        {fullTitle(article)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </section>
       </Look>

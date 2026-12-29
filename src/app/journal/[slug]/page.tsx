@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ArticleBody } from "@/components/journal/ArticleBody";
 import { Look } from "@/components/photo/Look";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PhotoCards } from "@/components/treatment/PhotoCards";
 import { Arrow, Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
 import { BackArrow, WhatsAppIcon } from "@/components/ui/icons";
-import { clinic } from "@/content/clinic";
 import { getFullPhoto } from "@/content/full-photos";
-import { articles, findArticle, readingMinutes } from "@/content/journal";
+import { articles, findArticle, fullTitle, readingMinutes } from "@/content/journal";
 import { findService } from "@/content/treatments";
-import { siteUrl } from "@/lib/site";
+import { articleNodes } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 import { greeting, whatsappLink } from "@/lib/whatsapp";
-import { shareImage } from "@/lib/share";
+
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export const ensureStatic = "navigation";
 
@@ -25,41 +26,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/journal/[slug]">): Promise<Metadata> {
   const article = findArticle((await params).slug);
   if (!article) return {};
-  const title = [article.title, article.turn].filter(Boolean).join(" ").replace(/\.$/, "");
-  const url = `/journal/${article.slug}`;
-  return {
-    title,
-    description: article.intro,
-    alternates: { canonical: url },
-    openGraph: { type: "article", siteName: clinic.name, locale: "en_IN", title, description: article.intro, url, images: shareImage(article.slug) },
-  };
+  const { published, updated, topic, search, slug } = article;
+  return pageMeta({ path: `/journal/${slug}`, ...search, image: slug, shareTitle: fullTitle(article), article: { published, updated, section: topic } });
 }
 
-export default function ArticlePage({ params }: PageProps<"/journal/[slug]">) {
-  return <Suspense fallback={<div className="min-h-screen bg-white" />}>{params.then(({ slug }) => <Story slug={slug} />)}</Suspense>;
-}
-
-function Story({ slug }: { slug: string }) {
-  const article = findArticle(slug);
+/** No loading boundary here on purpose: see the treatment page. */
+export default async function ArticlePage({ params }: PageProps<"/journal/[slug]">) {
+  const article = findArticle((await params).slug);
   if (!article) notFound();
   const photo = getFullPhoto(article.slug);
   const pale = article.slug === "laser-toning-step-by-step";
   const next = articles[(articles.indexOf(article) + 1) % articles.length];
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: [article.title, article.turn].filter(Boolean).join(" "),
-    description: article.intro,
-    image: `${siteUrl}/images/full/${photo.name}-wide-1920.webp`,
-    mainEntityOfPage: `${siteUrl}/journal/${article.slug}`,
-    author: { "@id": `${siteUrl}/#clinic` },
-    publisher: { "@id": `${siteUrl}/#clinic` },
-    citation: article.sources.map((source) => source.href),
-  };
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd graph={articleNodes(article, fullTitle(article), `/images/full/${photo.name}-wide-1920.webp`)} />
       <Look
         photo={photo}
         first
@@ -100,7 +81,9 @@ function Story({ slug }: { slug: string }) {
                 ))}
               </p>
             )}
-            <p className="mt-3 text-ink/75">This article is general information. It does not replace an examination or advice from a doctor who knows your history.</p>
+            <p className="mt-3 text-ink/75">
+              Published <time dateTime={article.published}>{day.format(new Date(article.published))}</time>. This article is general information. It does not replace an examination or advice from a doctor who knows your history.
+            </p>
             <div className="mt-8">
               <Button href={whatsappLink(greeting)} tone="navy" size="lg" icon={<WhatsAppIcon />}>
                 Ask us about it

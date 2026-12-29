@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { ClinicMap } from "@/components/contact/ClinicMap";
 import { Visit } from "@/components/home/Visit";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { clinic } from "@/content/clinic";
 import { fullPhotos } from "@/content/full-photos";
+import { crumbs, pageNode } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
-import { shareImage } from "@/lib/share";
 
-const description = `Book a consultation at ${clinic.name}: ${clinic.address.lines.join(", ")}. Call ${clinic.phone.display} or message us on WhatsApp.`;
+const title = "Address, map and booking in Vyttila, Kochi";
+const description = `${clinic.address.lines.join(", ")}, near Tata Croma. Call ${clinic.phone.display} or book on WhatsApp, and see the building in 3D.`;
 
-export const metadata: Metadata = {
-  title: "Visit and book",
-  description,
-  alternates: { canonical: "/contact" },
-  openGraph: { type: "website", siteName: clinic.name, locale: "en_IN", title: "Visit and book", description, url: "/contact", images: shareImage("contact") },
-};
+export const metadata: Metadata = pageMeta({ path: "/contact", title, description, image: "contact", shareTitle: "Visit and book" });
+
+const graph = [pageNode("ContactPage", "/contact", title, description, { mainEntity: { "@id": `${siteUrl}/#clinic` } }), crumbs(["Visit", "/contact"])];
 
 const BRING = [
   "Any recent blood reports.",
@@ -25,6 +26,7 @@ const BRING = [
 export default function ContactPage() {
   return (
     <>
+      <JsonLd graph={graph} />
       <Visit id="book" lead photo={fullPhotos.dusk} />
       <ClinicMap />
       <section data-tone="light" className="bg-white py-[var(--section)]">

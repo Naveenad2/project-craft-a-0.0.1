@@ -9,6 +9,8 @@ export const clinic = {
   discipline: "Dermatology and trichology",
   description:
     "Dermatologist-led skin, hair and body care in Vyttila, Kochi. Laser therapy, hair loss, acne, scars, pigmentation and signs of ageing.",
+  /** What the clinic treats, in everyday words. */
+  concerns: ["Hair fall and thinning", "Acne and acne scars", "Pigmentation, melasma and tan", "Unwanted hair", "Warts, skin tags and moles", "Stretch marks", "Dull skin and open pores", "Fine lines and signs of ageing"],
   parent: "Craft Hospital and Research Centre",
   doctors: ["Dr Anish Ashraf", "Dr Rehan Ashraf"],
   phone: { dial: "+919526194000", display: "+91 95261 94000" },
@@ -23,6 +25,8 @@ export const clinic = {
     country: "IN",
     landmark: "On NH 66, near Tata Croma",
   },
+  /** The middle of the building, from the map data behind the 3D map. */
+  position: { latitude: 9.98251, longitude: 76.31629 },
   maps: {
     link: "https://www.google.com/maps/search/?api=1&query=Craft+Aesthetics%2C+Imperial+Amity%2C+Chalikkavattom%2C+Vyttila%2C+Kochi+682032",
   },
