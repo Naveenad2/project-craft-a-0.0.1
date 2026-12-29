@@ -38,7 +38,7 @@ export default function CreditsPage() {
               </li>
             ))}
           </ul>
-          <h2>Models and type</h2>
+          <h2>Models</h2>
           <p>
             The head on the skin map is based on the ICT Face Model Light by the USC Institute for Creative Technologies, under the{" "}
             <a className="link" href="/models/LICENSE.txt">
@@ -46,6 +46,23 @@ export default function CreditsPage() {
             </a>
             . Depth in the photographs was estimated with Depth Anything V2 Small, under the Apache 2.0 licence. The cross-section of skin and the dermatoscope were made for this site.
           </p>
+          <h2>The map</h2>
+          <p>
+            Map data ©{" "}
+            <a className="link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+              OpenStreetMap contributors
+            </a>
+            , with building outlines from Google Open Buildings and Microsoft, all under the{" "}
+            <a className="link" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+              Open Database Licence
+            </a>
+            . The{" "}
+            <a className="link" href="/models/neighbourhood.json">
+              simplified copy
+            </a>{" "}
+            behind the model is free to reuse on the same terms. Imperial Amity was drawn for this site, and most of the heights around it are estimates.
+          </p>
+          <h2>Type</h2>
           <p>Text is set in Inter Tight and Instrument Serif, both under the SIL Open Font Licence.</p>
         </div>
       </div>

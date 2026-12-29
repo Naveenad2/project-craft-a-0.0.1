@@ -25,7 +25,6 @@ export const clinic = {
   },
   maps: {
     link: "https://www.google.com/maps/search/?api=1&query=Craft+Aesthetics%2C+Imperial+Amity%2C+Chalikkavattom%2C+Vyttila%2C+Kochi+682032",
-    embed: "https://www.google.com/maps?q=Craft+Aesthetics%2C+Imperial+Amity%2C+Chalikkavattom%2C+Vyttila%2C+Kochi+682032&output=embed",
   },
   social: {
     instagram: { handle: "@craftaestheticlabs", url: "https://www.instagram.com/craftaestheticlabs" },

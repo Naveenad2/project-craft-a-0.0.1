@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { DepthPhoto } from "@/components/photo/DepthPhoto";
 import { Heading } from "@/components/ui/Heading";
@@ -38,6 +39,9 @@ export function Visit({ id = "visit", lead = false, photo = fullPhotos.kochi }: 
               <a className="link" href={clinic.maps.link} target="_blank" rel="noopener noreferrer">
                 Get directions
               </a>
+              <Link className="link" href="/contact#find-us">
+                See the building
+              </Link>
             </p>
           </div>
         </div>

@@ -138,7 +138,7 @@ const GENERAL: Partial<Record<Topic, string>> = {
 /** Where the clinic is and when it is open. */
 function placeAnswer(text: string, question: string): string | null {
   if (/\b(?:where|evide\w*|kahan|address|location|located|directions?|map|landmark|reach you|how (?:do i|to) (?:get|come)|parking|near)\b/.test(text))
-    return `We are on the ${clinic.address.lines[0]}, ${clinic.address.lines[1]}, ${clinic.address.lines[2]}. It is on NH 66, near Tata Croma. The [visit page](/contact) has a map and directions.`;
+    return `We are on the ${clinic.address.lines[0]}, ${clinic.address.lines[1]}, ${clinic.address.lines[2]}. Coming from Vyttila on NH 66, the building is on your left, just after Croma, and our floor is one below the top. The [map](/contact#find-us) shows both and has directions.`;
   if (/\b(?:open(?:ing)?|hours?|timings?|time ?table|clos(?:e|ed|ing)|sunday|today|tomorrow|holiday|weekend)\b/.test(text))
     return `Hours can change, so please confirm before you set out. Send us a [WhatsApp message](${write(question)}) or call ${phone} and we will tell you when we are in.`;
   return null;

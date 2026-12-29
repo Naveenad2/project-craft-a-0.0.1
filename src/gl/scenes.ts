@@ -1,4 +1,5 @@
 import type { StageScene } from "./core/engine";
+import type { MapController, MapMarks, MapOptions } from "./map/scene";
 import type { CloserController, CloserOptions, GalleryController, GalleryOptions } from "./photo/lens";
 import type { PhotoController, PhotoOptions } from "./photo/scene";
 import type { SkinBlockController, SkinBlockOptions } from "./skinblock/scene";
@@ -10,6 +11,7 @@ export interface Scenes {
   closer: { options: CloserOptions; controller: CloserController; event: never };
   gallery: { options: GalleryOptions; controller: GalleryController; event: never };
   skinblock: { options: SkinBlockOptions; controller: SkinBlockController; event: never };
+  map: { options: MapOptions; controller: MapController; event: MapMarks };
   skinmap: { options: SkinMapOptions; controller: SkinMapController; event: readonly ProjectedZone[] };
 }
 
@@ -27,5 +29,6 @@ export const factories: { [K in SceneName]: Factory<K> } = {
   closer: async (canvas, signal, options) => (await import("./photo/lens")).createCloser(canvas, signal, options),
   gallery: async (canvas, signal, options) => (await import("./photo/lens")).createGallery(canvas, signal, options),
   skinblock: async (canvas, signal, options) => (await import("./skinblock/scene")).createSkinBlock(canvas, signal, options),
+  map: async (canvas, signal, options, emit) => (await import("./map/scene")).createMap(canvas, signal, options, emit),
   skinmap: async (canvas, signal, options, emit) => (await import("./skinmap/scene")).createSkinMap(canvas, signal, options, emit),
 };

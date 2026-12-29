@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <p>Please do not type your name, phone number or medical records into the chat. Message the clinic for that. The assistant gives general information and cannot diagnose.</p>
           <p>To prevent misuse, the server counts requests from each internet address and forgets the count shortly afterwards.</p>
           <h2>Maps</h2>
-          <p>Google Maps loads only if you press “Show the map”. Google then receives your internet address, as it does on any page with a map.</p>
+          <p>The map on the visit page is part of this site and asks nothing of anyone else. If you press “Get directions”, Google Maps opens and Google’s own privacy terms apply there.</p>
           <h2>On your device</h2>
           <p>Your browser remembers, until you close the tab, that you have seen the opening animation. Nothing else is kept.</p>
           <h2>Hosting</h2>

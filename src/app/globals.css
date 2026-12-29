@@ -2689,37 +2689,281 @@
   .lit em {
     color: var(--color-glow);
   }
-  .map {
+  /* The way to the clinic: a plain block model on the page's own ground. */
+  .find {
     position: relative;
-    aspect-ratio: 1 / 0.8;
-    max-height: 40rem;
-    width: 100%;
-    border-radius: 2rem;
+    overflow: clip;
+    display: grid;
+    row-gap: clamp(1rem, 3vw, 2rem);
+    padding-block: calc(var(--header) + 1rem) clamp(2.5rem, 5vw, 4rem);
+    /* A link here lands on the section's own edge, so the whole map fits the screen. */
+    scroll-margin-top: -5rem;
+    background: var(--color-mist);
+  }
+  .find-words {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.75rem 3rem;
+    align-items: start;
+    padding-inline: var(--gutter);
+  }
+  .find address > * {
+    display: block;
+  }
+  .find address strong {
+    font-weight: 500;
+  }
+  .find-stage {
+    --beside: 0;
+    position: relative;
+    height: clamp(23rem, 54svh, 44rem);
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .find-stage:active {
+    cursor: grabbing;
+  }
+  .find-stage .stage-canvas {
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+  .find-stage[data-live] .stage-canvas {
+    opacity: 1;
+  }
+  .find-stage[data-flat] {
+    cursor: auto;
+    background: url("/images/visit/find-us.webp") 50% 50% / contain no-repeat;
+  }
+  .find-marks {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     overflow: hidden;
-    color: #fff;
-    background: linear-gradient(150deg, #2f757e, var(--color-blue) 58%, #063a66);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.3s;
   }
-  .map iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
+  .find-stage[data-live] .find-marks {
+    opacity: 1;
   }
-  .map-cover svg {
+  .find-place,
+  .find-level,
+  .find-flag {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .map-ask {
-    position: absolute;
-    inset: auto 0 0;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: clamp(1.1rem, 2vw, 1.75rem);
+    justify-content: center;
+    white-space: nowrap;
+    will-change: transform;
+    transition: opacity 0.45s ease;
+  }
+  .find-place > span {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 99px;
+    background: #fff;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    font-weight: 450;
+    flex: none;
+  }
+  .find-place[data-mark="highway"] > span {
+    border-radius: 0.45rem;
+    padding-inline: 0.6rem;
+    color: #fff;
+    background: var(--color-teal-deep);
+  }
+  .find-place[data-way] svg {
+    transform: rotate(var(--north, 0deg));
+  }
+  .find-place[data-way="south"] svg {
+    transform: rotate(calc(var(--north, 0deg) + 180deg));
+  }
+  .find-place[data-near] > span {
+    font-size: 1rem;
+    background: none;
+  }
+  .find-stage:not([data-view="road"]) .find-place:not([data-near]),
+  .find-place[data-away] {
+    opacity: 0;
+  }
+  .find-level {
+    justify-content: flex-end;
+    opacity: var(--room, 0);
+    transition: none;
+  }
+  .find-level > span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin-right: 0.55rem;
+    border-radius: 99px;
+    font-size: 1.02rem;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.25s ease,
+      transform 0.35s var(--ease-out-soft);
+  }
+  .find-level[data-counting] > span {
+    background: rgb(244 205 144 / 0.75);
+  }
+  .find-level[data-ours] > span {
+    background: var(--color-glow);
+    font-weight: 600;
+    transform: scale(1.14);
+  }
+  .find-flag {
+    justify-content: flex-start;
+  }
+  .find-flag::before {
+    content: "";
+    flex: none;
+    width: 2.1rem;
+    height: 1.5px;
+    background: var(--color-ink);
+  }
+  .find-flag > span {
+    flex: none;
+    display: grid;
+    padding: 0.6rem 1.15rem 0.65rem;
+    border-radius: 1.2rem;
+    color: #fff;
+    background: var(--color-ink);
+    line-height: 1.3;
+  }
+  .find-flag b {
+    font-size: 1.14rem;
+    font-weight: 500;
+    color: var(--color-glow);
+  }
+  .find-flag > span > span {
+    font-size: 0.95rem;
+  }
+  .find-stage:not([data-view="floor"]) .find-door {
+    display: none;
+  }
+  @media (max-width: 559.98px) {
+    .find-flag > span > span {
+      display: none;
+    }
+    .find-flag::before {
+      width: 1.1rem;
+    }
+  }
+  .find-steps {
+    padding-inline: var(--gutter);
+  }
+  .find-steps ol {
+    display: grid;
+    gap: 0.2rem 2rem;
+  }
+  .find-steps button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.95rem;
+    align-content: start;
+    width: 100%;
+    padding-block: 0.6rem;
+    text-align: left;
+  }
+  .find-number {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 99px;
+    border: 1px solid rgb(0 36 64 / 0.35);
+    font-weight: 500;
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .find-steps [aria-pressed="true"] .find-number {
+    color: #fff;
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
+  .find-title {
+    display: block;
+    font-size: 1.14rem;
+    font-weight: 500;
+    line-height: 2.25rem;
+  }
+  .find-text {
+    grid-column: 2;
+    line-height: 1.5;
+  }
+  .find-note {
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: rgb(0 36 64 / 0.78);
+  }
+
+  @media (min-width: 700px) and (max-width: 999.98px) {
+    .find-steps ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .find-text {
+      grid-column: 1 / -1;
+      margin-top: 0.4rem;
+    }
+  }
+  @media (min-width: 1000px) {
+    .find {
+      grid-template-columns: minmax(0, clamp(23rem, 33vw, 32rem));
+      align-content: center;
+      min-height: max(100svh, 46rem);
+      row-gap: 1.25rem;
+      padding-block: calc(var(--header) + 0.5rem) 1.5rem;
+      padding-left: var(--gutter);
+    }
+    .find-words,
+    .find-steps {
+      position: relative;
+      z-index: 1;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.1rem;
+      padding-inline: 0;
+      pointer-events: none;
+    }
+    .find-words a,
+    .find-steps button,
+    .find-steps a {
+      pointer-events: auto;
+    }
+    .find-stage {
+      --beside: 0.38;
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    .find-stage[data-flat] {
+      background-position: 100% 50%;
+      background-size: 64% auto;
+      mask-image: linear-gradient(to right, transparent 36%, #000 47%);
+    }
+    .find-steps ol {
+      gap: 0;
+    }
+    .find-steps button {
+      padding-block: 0.5rem;
+    }
+    .find-note {
+      margin-top: 0;
+    }
   }
 }
 
